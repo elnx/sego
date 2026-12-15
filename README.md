@@ -427,7 +427,7 @@ sego/            policy object model and the tools' API (this package, at the
                  constraints, ocontexts, DiffPolicies, the ordered DiGraph with
                  networkx compatible traversals, DomainTransitionAnalysis,
                  PermissionMap and InfoFlowAnalysis
-checker/         the sechecker checks: INI config reader, check registry and
+internal/checker the sechecker checks: INI config reader, check registry and
                  the assert_te, assert_rbac, empty_typeattr, ro_execs and
                  ro_kmods modules
 internal/argparse  argparse compatible parser, usage and help rendering

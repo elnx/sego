@@ -20,8 +20,8 @@ import (
 	"time"
 
 	sego "github.com/elnx/sego"
-	"github.com/elnx/sego/checker"
 	"github.com/elnx/sego/internal/argparse"
+	"github.com/elnx/sego/internal/checker"
 )
 
 // version is the version --version prints. Plain builds report "dev"; release
