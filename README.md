@@ -49,7 +49,7 @@ unexpanded type attributes do not exist here; see the divergences below.
 |---|---|
 | `make` / `make build` | build every command into `bin/`, with the version compiled in |
 | `GOOS=windows make` | cross build; the outputs are `bin/<tool>.exe` |
-| `make dist` | build every platform in `DIST_PLATFORMS` into `bin/<os>_<arch>/` |
+| `make dist` | build every platform in `DIST_PLATFORMS` into `bin/<os>_<arch>/` and pack each into `bin/<os>_<arch>.tar.zst` |
 | `make test` | `go test ./...` - unit tests plus the query matrix when it is present |
 | `make lint` | `gofmt -l .`, `go vet ./...` and `gopls check` when gopls is on `PATH` |
 | `make fixtures` | regenerate `testdata/policies/*.pol` with `testdata/gen.sh` |
@@ -69,25 +69,35 @@ $ make GOOS=darwin GOARCH=arm64  # -> bin/<tool> (Mach-O arm64)
 `darwin/amd64`, `darwin/arm64` by default - override with
 `DIST_PLATFORMS="linux/arm64 ..."`) into one directory per platform,
 `bin/<os>_<arch>/`, holding every command as `<tool>[.exe]` plus a
-`SHA256SUMS` for that directory. `DIST_ROOT` overrides the `bin` root, and the
-host platform's own artifacts are run once to smoke test them. Because the
-module is pure Go with no cgo, no cross toolchain is needed:
+`SHA256SUMS` for that directory, and packs each directory into
+`bin/<os>_<arch>.tar.zst` (zstd-compressed tar, needs `zstd` on `PATH`).
+`DIST_ROOT` overrides the `bin` root, and the host platform's own artifacts
+are run once to smoke test them. `make -j dist` builds the platforms and
+tools concurrently. Because the module is pure Go with no cgo, no cross
+toolchain is needed:
 
 ```
 $ make dist
   building bin/linux_amd64/sesearch (GOOS=linux GOARCH=amd64)
   building bin/linux_amd64/seinfo (GOOS=linux GOARCH=amd64)
   ...
+  archiving bin/linux_amd64.tar.zst
   building bin/windows_amd64/sesearch.exe (GOOS=windows GOARCH=amd64)
   ...
-version 1.2.3, 4 platforms in bin/<os>_<arch>/:
+  archiving bin/windows_amd64.tar.zst
+  ...
+version 1.2.3, 4 platforms in bin/:
   bin/linux_amd64/
      3623983  sesearch
      3807772  seinfo
     ...
+  bin/linux_amd64.tar.zst
+     1234567  linux_amd64.tar.zst
   bin/windows_amd64/
      3727872  sesearch.exe
     ...
+  bin/windows_amd64.tar.zst
+     ...
 ```
 
 `--version` reports `dev` for a plain `go build`; release builds inject the
